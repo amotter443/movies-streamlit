@@ -8,10 +8,53 @@ from datetime import datetime
 import streamlit as st
 import altair as alt
 from pymongo import MongoClient
+from pymongo.errors import ConfigurationError
+from urllib.parse import quote_plus
+from configparser import ConfigParser
+from pathlib import Path
 
 #Connect to MongoDB
-mongo_uri = "mongodb+srv://%s:%s@%s.ycr5yln.mongodb.net/?retryWrites=true&w=majority" % (st.secrets.username,st.secrets.password,st.secrets.cluster)
-conn = MongoClient(mongo_uri)
+secret_path = Path(__file__).with_name("secret.toml")
+secret = ConfigParser(interpolation=None)
+secret.read(secret_path, encoding="utf-8")
+
+def config_value(name):
+    value = secret["mongodb"][name].strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        value = value[1:-1]
+    return value
+
+try:
+    username = config_value("username")
+    password = config_value("password")
+    cluster_host = config_value("cluster_host").rstrip("/")
+except (KeyError, FileNotFoundError):
+    username = st.secrets.get("username")
+    password = st.secrets.get("password")
+    cluster_host = st.secrets.get("cluster_host") or st.secrets.get("cluster")
+
+if not all((username, password, cluster_host)):
+    st.error(
+        "Missing MongoDB configuration. Add [mongodb] username, password, "
+        "and cluster_host values to secret.toml, or configure them in "
+        "Streamlit secrets."
+    )
+    st.stop()
+
+mongo_uri = (
+    f"mongodb+srv://{quote_plus(str(username))}:{quote_plus(str(password))}"
+    f"@{str(cluster_host).rstrip('/')}/letterboxd"
+    "?authSource=admin&retryWrites=true&w=majority"
+)
+
+try:
+    conn = MongoClient(mongo_uri)
+except ConfigurationError:
+    st.error(
+        "Could not configure the MongoDB connection. Check the MongoDB URI, "
+        "cluster name, credentials, and Atlas DNS/network access."
+    )
+    st.stop()
 #Connect to database in cluster
 db = conn["letterboxd"]
 
