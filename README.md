@@ -14,7 +14,7 @@ Project Execution Steps
 - In the Network Access section of MongoDB, allow [Streamlit Community Cloud IP Addresses](https://docs.streamlit.io/deploy/streamlit-community-cloud/status#ip-addresses) to avoid allowing 0.0.0.0 cluster access
 - Execute the `mongodb_create.py` to write user data to MongoDB via PyMongo
 - Modify and configure `web_movie_viz.py` (Change the title to your name, add in any date modifications based on when you joined Letterboxd, etc.)
-- For local runs, create `secret.toml` in this repository's root:
+- For local runs, create `secrets.toml` in this repository's root:
 
   ```toml
   [mongodb]
@@ -35,7 +35,7 @@ Project Execution Steps
   ```
 
 - Commit and push `web_movie_viz.py`, `README.md`, and the other app files.
-  Do not commit `secret.toml`; keep credentials only in the local file or
+  Do not commit `secrets.toml`; keep credentials only in the local file or
   Streamlit Cloud secrets.
 - In Streamlit Community Cloud, reboot/redeploy the app and watch the logs
   for startup errors. Confirm the app loads collections and renders the page.

@@ -14,7 +14,7 @@ from configparser import ConfigParser
 from pathlib import Path
 
 #Connect to MongoDB
-secret_path = Path(__file__).with_name("secret.toml")
+secret_path = Path(__file__).with_name("secrets.toml")
 secret = ConfigParser(interpolation=None)
 secret.read(secret_path, encoding="utf-8")
 
@@ -36,7 +36,7 @@ except (KeyError, FileNotFoundError):
 if not all((username, password, cluster_host)):
     st.error(
         "Missing MongoDB configuration. Add [mongodb] username, password, "
-        "and cluster_host values to secret.toml, or configure them in "
+        "and cluster_host values to secrets.toml, or configure them in "
         "Streamlit secrets."
     )
     st.stop()
