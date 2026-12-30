@@ -199,19 +199,12 @@ st.altair_chart(chart, use_container_width=True)
 
 #Average star rating by decade
 st.subheader('Average Rating per Decade')
-# Function to calculate the decade
-def calculate_decade(year):
-    return (year // 10) * 10
 
-# Create the "Decade" column
-df['Decade'] = df['Year'].apply(calculate_decade)
-df['Decade'] = df['Decade'].round().astype(str)
-df['Decade'] = df['Decade'].str.rstrip('0').str.rstrip('.')
+# Create integer decade labels such as 1990 rather than stripping trailing zeros.
+df['Decade'] = (pd.to_numeric(df['Year'], errors='coerce').astype('Int64') // 10) * 10
 fig_data = df[df['Rating']>0]
 fig_data = fig_data.groupby(['Decade']).agg({'Rating':'mean'})
 fig_data['Rating'] = round(fig_data['Rating'],2)
-fig_data['Rating'] = fig_data['Rating'].astype(str)
-fig_data['Rating'] = fig_data['Rating'].str.rstrip('0').str.rstrip('.')
 st.table(fig_data)
 st.text("")
 st.text("")
@@ -291,8 +284,8 @@ fig_data = fig_data.merge(cast_trended, on=['Logged_Year','gender','order','disp
 fig_data = fig_data[['Logged_Year','name']]
 fig_data.columns = ['Year','Name']
 fig_data = fig_data.sort_values('Year',ascending=False)
-#To display year without commas
-fig_data['Year'] = fig_data['Year'].astype(str)
+#To display whole years without trailing decimals or commas
+fig_data['Year'] = pd.to_numeric(fig_data['Year'], errors='coerce').astype('Int64').astype(str)
 st.dataframe(fig_data,hide_index=True)
 
 
@@ -301,12 +294,13 @@ st.subheader('Top Directors by Year')
 fig_data = crew_trended.groupby(['Logged_Year','job']).agg({'order':'min', 'display':'max'})
 fig_data.reset_index(inplace=True)
 fig_data = fig_data[fig_data['job']=='Director']
+fig_data = fig_data[pd.to_numeric(fig_data['Logged_Year'], errors='coerce') >= 2022]
 fig_data = fig_data.merge(crew_trended, on=['Logged_Year','job','order','display'],  how='left')
 fig_data = fig_data[['Logged_Year','name']]
 fig_data.columns = ['Year','Name']
 fig_data = fig_data.sort_values('Year',ascending=False)
-#To display year without commas
-fig_data['Year'] = fig_data['Year'].astype(str)
+#To display whole years without trailing decimals or commas
+fig_data['Year'] = pd.to_numeric(fig_data['Year'], errors='coerce').astype('Int64').astype(str)
 st.dataframe(fig_data,hide_index=True)
 
 
